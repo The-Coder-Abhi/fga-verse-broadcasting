@@ -125,6 +125,13 @@ const PresenterDashboard = () => {
 
   const handleKeyDown = useCallback(
     (e) => {
+      if (
+        e.target.tagName === "INPUT" ||
+        e.target.tagName === "SELECT" ||
+        e.target.tagName === "TEXTAREA"
+      ) {
+        return;
+      }
       if (!activeChapterDataA.length) return;
 
       if (e.key === "ArrowRight") {
@@ -455,8 +462,13 @@ const PresenterDashboard = () => {
           <div className="dropdown-container">
             <select
               value={versionA}
-              onChange={(e) => setVersionA(e.target.value)}
-              className="version-select"
+              onChange={(e) =>{
+                setVersionA(e.target.value);
+                e.target.blur();
+              } 
+                
+              }
+                className="version-select"
             >
               {Object.values(bibles).map((b) => (
                 <option key={b.id} value={b.id}>
@@ -466,7 +478,12 @@ const PresenterDashboard = () => {
             </select>
             <select
               value={versionB}
-              onChange={(e) => setVersionB(e.target.value)}
+              onChange={(e) => {
+                setVersionB(e.target.value);
+                e.target.blur();
+              }
+
+              }
               className="version-select"
             >
               <option value="NONE">None</option>
@@ -486,7 +503,8 @@ const PresenterDashboard = () => {
               const isSelected = selectedVerseIndex === index;
 
               return (
-                <React.Fragment key={`${itemA.type}-${itemA.id}`}>
+                // <React.Fragment key={`${itemA.type}-${itemA.id}`}>
+                <React.Fragment key={`${activeBookId}-${activeChapterId}-${itemA.type}-${itemA.id}-${index}`}>
                   <div
                     id={versionB === "NONE" ? `verse-card-${index}` : undefined}
                     className={`verse-card ${isSelected ? "selected" : ""}`}
