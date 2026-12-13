@@ -214,6 +214,12 @@ const PresenterDashboard = () => {
           setActiveChapterId(chapterQuery);
           setSelectedVerseIndex(vIndex);
           setSearchQuery("");
+
+          // Remove focus from the search input so arrow keys immediately change verses
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+
         } else {
           alert(`Verse ${verseQuery} not found in Chapter ${chapterQuery}`);
         }
