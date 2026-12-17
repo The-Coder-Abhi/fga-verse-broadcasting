@@ -23,6 +23,9 @@ const PresenterDashboard = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const [pinnedVerses, setPinnedVerses] = useState([]);
+  // Verse History State
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   useEffect(() => {
     set(ref(db, 'live_presentation'), {
@@ -215,6 +218,28 @@ const PresenterDashboard = () => {
           setSelectedVerseIndex(vIndex);
           setSearchQuery("");
 
+          // Save to session history (max 10, newest first, no duplicates)
+          const matchedVerse = chapterDataA[vIndex];
+          const historyEntry = {
+            bookId: foundBookId,
+            chapterId: chapterQuery,
+            verseIndex: vIndex,
+            ref: `${getBilingualBookName(foundBookId)} ${chapterQuery}:${matchedVerse.id}`,
+            preview: matchedVerse.text
+          };
+
+          setSearchHistory((prev) => {
+            const filtered = prev.filter(
+              (item) =>
+                !(
+                  item.bookId === historyEntry.bookId &&
+                  item.chapterId === historyEntry.chapterId &&
+                  item.verseIndex === historyEntry.verseIndex
+                )
+            );
+            return [historyEntry, ...filtered].slice(0, 10);
+          });
+
           // Remove focus from the search input so arrow keys immediately change verses
           if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
@@ -339,6 +364,73 @@ const PresenterDashboard = () => {
         </form>
 
         <div className="header-actions">
+        {/* History Button & Floating Window */}
+          <div className="history-wrapper">
+            <button
+              onClick={() => setIsHistoryOpen((prev) => !prev)}
+              className={`btn-pin ${isHistoryOpen ? "active-history" : ""}`}
+              style={{ whiteSpace: "nowrap" }}
+              title="Last 10 Searched Verses"
+            >
+              <svg className="icon-pin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <span className="hide-on-mobile">
+                History{searchHistory.length > 0 ? ` (${searchHistory.length})` : ""}
+              </span>
+            </button>
+
+            {isHistoryOpen && (
+              <div className="history-floating-window">
+                <div className="history-window-header">
+                  <span>Recent Searches (Last 10)</span>
+                  <div className="history-header-controls">
+                    {searchHistory.length > 0 && (
+                      <button
+                        className="history-clear-btn"
+                        onClick={() => setSearchHistory([])}
+                      >
+                        Clear
+                      </button>
+                    )}
+                    <button
+                      className="history-close-btn"
+                      onClick={() => setIsHistoryOpen(false)}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <div className="history-list">
+                  {searchHistory.length === 0 ? (
+                    <div className="history-empty">No searched verses yet.</div>
+                  ) : (
+                    searchHistory.map((item) => (
+                      <button
+                        key={`${item.bookId}-${item.chapterId}-${item.verseIndex}`}
+                        className="history-item-btn"
+                        onClick={() => {
+                          setActiveBookId(item.bookId);
+                          setActiveChapterId(item.chapterId);
+                          setSelectedVerseIndex(item.verseIndex);
+                          setIsHistoryOpen(false);
+                        }}
+                      >
+                        <span className="history-item-ref">{item.ref}</span>
+                        <span className="history-item-preview">{item.preview}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
           {pinnedVerses.length > 0 && (
             <div className="pinned-verses-scroll">
               {pinnedVerses.map((pv) => {

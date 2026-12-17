@@ -283,3 +283,235 @@
     background: #ef4444;
     color: #ffffff;
 }
+
+/* =========================================================
+   NOTES ICON BUTTON & PRAYER/TESTIMONY CARDS MODAL
+   ========================================================= */
+.stage-notes-fab {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 50;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(18, 25, 39, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+}
+
+.stage-notes-fab:hover {
+    border-color: #0ab7ea;
+    color: #0ab7ea;
+    transform: scale(1.06);
+}
+
+.notes-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #0ab7ea;
+    color: #090e17;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+}
+
+.notes-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(5, 8, 15, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+}
+
+.notes-modal {
+    width: 100%;
+    max-width: 900px;
+    max-height: 85vh;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.notes-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notes-modal-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #ffffff;
+}
+
+.notes-close-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+}
+
+.notes-close-btn:hover {
+    color: #ffffff;
+}
+
+.notes-cards-grid {
+    padding: 1.25rem;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.notes-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #94a3b8;
+    padding: 2rem 0;
+}
+
+.note-card {
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.note-card.note-prayer {
+    border-top: 3px solid #f59e0b; /* Warm amber accent for Prayer Requests */
+}
+
+.note-card.note-testimony {
+    border-top: 3px solid #0ab7ea; /* Cyan accent for Testimonies */
+}
+
+.note-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.note-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+}
+
+.tag-prayer {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+}
+
+.tag-testimony {
+    background: rgba(10, 183, 234, 0.15);
+    color: #38bdf8;
+}
+
+.note-date {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.note-author {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+/* Show full summary without line clamping */
+.note-body {
+    display: block;
+    overflow: visible;
+}
+/* Clickable compact cards */
+.note-card {
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.note-card:hover {
+    transform: translateY(-2px);
+    background: #253349;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+
+/* Back button & Full Detail View */
+.notes-back-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.notes-back-btn:hover {
+    border-color: #0ab7ea;
+    color: #0ab7ea;
+}
+
+.note-detail-view {
+    padding: 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.note-detail-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.note-detail-author {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.note-detail-full {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+}

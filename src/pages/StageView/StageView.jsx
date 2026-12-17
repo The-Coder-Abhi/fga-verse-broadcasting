@@ -31,6 +31,42 @@ const StageView = ({ themeClass = "" }) => {
 
   const isBlank = presentation.body1 === "Blank";
 
+  // Community Notes (Prayer Requests & Testimonies)
+  const [notes, setNotes] = useState([]);
+  const [isNotesOpen, setIsNotesOpen] = useState(false);
+  const [selectedNote, setSelectedNote] = useState(null);
+
+  const closeNotesModal = () => {
+    setIsNotesOpen(false);
+    setSelectedNote(null);
+  };
+
+  useEffect(() => {
+    const notesRef = dbRef(db, 'community_notes');
+    const unsubscribe = onValue(notesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) {
+        setNotes([]);
+        return;
+      }
+
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const list = Object.values(data).filter((item) => item.timestamp >= sevenDaysAgo);
+
+      // Sort: Prayer Requests first, then Testimonies (newest first within each group)
+      list.sort((a, b) => {
+        const aIsPrayer = a.type?.toLowerCase().includes('prayer') ? 0 : 1;
+        const bIsPrayer = b.type?.toLowerCase().includes('prayer') ? 0 : 1;
+        if (aIsPrayer !== bIsPrayer) return aIsPrayer - bIsPrayer;
+        return (b.timestamp || 0) - (a.timestamp || 0);
+      });
+
+      setNotes(list);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   // Auto-disconnection hook
   useFirebaseDisconnect(db);
 
@@ -280,6 +316,109 @@ const StageView = ({ themeClass = "" }) => {
   return (
     <div>
       <Splash />
+      {/* Small Floating Notes Icon Button */}
+      <button
+        className="stage-notes-fab"
+        onClick={() => setIsNotesOpen(true)}
+        title="Prayer Requests & Testimonies"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <line x1="10" y1="9" x2="8" y2="9" />
+        </svg>
+        {notes.length > 0 && <span className="notes-badge">{notes.length}</span>}
+      </button>
+
+      {/* Prayer Requests & Testimonies Card Modal */}
+      {/* Prayer Requests & Testimonies Modal */}
+      {isNotesOpen && (
+        <div className="notes-modal-overlay" onClick={closeNotesModal}>
+          <div className="notes-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="notes-modal-header">
+              {selectedNote ? (
+                <button
+                  className="notes-back-btn"
+                  onClick={() => setSelectedNote(null)}
+                >
+                  ← Back
+                </button>
+              ) : (
+                <h3>Prayer Requests &amp; Testimonies (Last 7 Days)</h3>
+              )}
+              <button className="notes-close-btn" onClick={closeNotesModal}>✕</button>
+            </div>
+
+            {selectedNote ? (
+              /* FULL VIEW (When a card is clicked) */
+              <div className="note-detail-view">
+                <div className="note-detail-meta">
+                  <span
+                    className={`note-tag ${
+                      selectedNote.type?.toLowerCase().includes('prayer')
+                        ? 'tag-prayer'
+                        : 'tag-testimony'
+                    }`}
+                  >
+                    {selectedNote.type?.toLowerCase().includes('prayer')
+                      ? 'Prayer Request'
+                      : 'Testimony'}
+                  </span>
+                  <span className="note-date">
+                    {new Date(selectedNote.timestamp).toLocaleDateString('en-IN', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric'
+                    })}
+                  </span>
+                </div>
+                <h2 className="note-detail-author">{selectedNote.name}</h2>
+                <p className="note-detail-full">{selectedNote.details}</p>
+              </div>
+            ) : (
+              /* COMPACT CARDS GRID (Name + Summary only) */
+              <div className="notes-cards-grid">
+                {notes.length === 0 ? (
+                  <p className="notes-empty">No recent prayer requests or testimonies.</p>
+                ) : (
+                  notes.map((item) => {
+                    const isPrayer = item.type?.toLowerCase().includes('prayer');
+                    return (
+                      <div
+                        key={item.id}
+                        className={`note-card ${isPrayer ? 'note-prayer' : 'note-testimony'}`}
+                        onClick={() => setSelectedNote(item)}
+                        role="button"
+                        tabIndex={0}
+                      >
+                        <div className="note-card-header">
+                          <span className={`note-tag ${isPrayer ? 'tag-prayer' : 'tag-testimony'}`}>
+                            {isPrayer ? 'Prayer Request' : 'Testimony'}
+                          </span>
+                          {/* Optional: uncomment if you also want the date back
+                          <span className="note-date">
+                            {new Date(item.timestamp).toLocaleDateString('en-IN', {
+                              day: 'numeric',
+                              month: 'short'
+                            })}
+                          </span>
+                          */}
+                        </div>
+                        <h4 className="note-author">{item.name}</h4>
+                        <p className="note-body">
+                          {item.summary || item.details}
+                        </p>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       <div className={`presentation-wrapper ${presentation.type} ${themeClass} ${isBlank ? 'Blank' : ''}`}>
         <h2 className="verse-title">{displayTitle}</h2>
 
