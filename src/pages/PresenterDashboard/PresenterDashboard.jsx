@@ -286,6 +286,29 @@ const PresenterDashboard = () => {
     }
   };
 
+  const handleVersionAChange = (newVersion) => {
+    if (currentItemA) {
+      const newChapterData =
+        bibles[newVersion]?.data?.[activeBookId]?.chapters?.[activeChapterId] || [];
+
+      // 1. Try to match the exact same verse (or caption) in the new translation
+      let newIndex = newChapterData.findIndex(
+        (v) => v.id === currentItemA.id && v.type === currentItemA.type
+      );
+
+      // 2. If switching away from a caption that doesn't exist in the new Bible, jump to its linked verse
+      if (newIndex === -1 && currentItemA.type === "caption" && currentItemA.vref) {
+        newIndex = newChapterData.findIndex(
+          (v) => v.id === currentItemA.vref && v.type === "verse"
+        );
+      }
+
+      setSelectedVerseIndex(newIndex);
+    }
+
+    setVersionA(newVersion);
+  };
+
   useEffect(() => {
     if (!currentItemA) return;
 
@@ -560,13 +583,11 @@ const PresenterDashboard = () => {
           <div className="dropdown-container">
             <select
               value={versionA}
-              onChange={(e) =>{
-                setVersionA(e.target.value);
+              onChange={(e) => {
+                handleVersionAChange(e.target.value);
                 e.target.blur();
-              } 
-                
-              }
-                className="version-select"
+              }}
+              className="version-select"
             >
               {Object.values(bibles).map((b) => (
                 <option key={b.id} value={b.id}>
