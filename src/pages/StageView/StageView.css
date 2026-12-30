@@ -1,16 +1,15 @@
 .presentation-wrapper{
-    /* border: 10px solid red; */
-    background-color: #111111;
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 5%;
-    /* gap: 2rem; */
-    opacity: 1;
-    transition: opacity 0.8s ease-in-out;
+  background-color: #111111;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2.5% 4% 0.5rem 4%; /* Minimal bottom padding so footer sits at the bottom */
+  box-sizing: border-box;
+  opacity: 1;
+  transition: opacity 0.8s ease-in-out;
 }
 .verse-title{
     flex: 0 0 auto; /* Tells the title to NEVER stretch or shrink */
@@ -518,5 +517,6 @@
 .stage-footer-wrapper {
   flex: 0 0 auto;
   width: 100%;
-  margin-top: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
 }
