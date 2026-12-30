@@ -1,29 +1,36 @@
-.footer-wrapper{
-    width: 100%;
-    height:10vh;
-    padding: 2rem 3%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.footer-wrapper {
+  width: 100%;
+  padding: 0.75rem 2%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
 }
 
-.footer-wrapper img{
-    width: 7rem;
-    height: auto;
+.footer-wrapper img {
+  width: clamp(8rem, 13vw, 15rem);
+  height: auto;
+  display: block;
 }
-.footer-date{
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 1px;
+
+.footer-date {
+  margin: 0;
+  font-size: clamp(2rem, 3.8vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  line-height: 1.1;
+  white-space: nowrap;
 }
-@media (min-width: 1280px) and (max-width: 1920px) {
-.footer-wrapper img{
-    width: 14rem;
-    /* height:auto; */
-}
-.footer-date{
-    font-size: 3rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-}
+
+/* Keep it compact on phones so it doesn't wrap */
+@media (max-width: 600px) {
+  .footer-wrapper img {
+    width: 6rem;
+  }
+
+  .footer-date {
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+  }
 }
