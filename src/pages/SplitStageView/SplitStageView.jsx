@@ -24,7 +24,7 @@ const SplitStageView = ({ themeClass = "" }) => {
   const isSong = presentation.title === "Live Worship";
   
   const primaryRef = useFitText(presentation.body1, 150);
-  const secondaryRef = useFitText(presentation.body2, 105);
+  const secondaryRef = useFitText(presentation.body2, 120);
   
   useFirebaseDisconnect(db);
 
