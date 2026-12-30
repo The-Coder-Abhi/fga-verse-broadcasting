@@ -1,17 +1,17 @@
 {
   "files": {
-    "main.css": "/fga-verse-broadcasting/static/css/main.0cecbac4.css",
-    "main.js": "/fga-verse-broadcasting/static/js/main.4e3ed793.js",
+    "main.css": "/fga-verse-broadcasting/static/css/main.a8c29eb2.css",
+    "main.js": "/fga-verse-broadcasting/static/js/main.a738f1af.js",
     "static/media/StageView.png": "/fga-verse-broadcasting/static/media/StageView.9bd78b14e0428a43f595.png",
     "static/media/LowerThird.png": "/fga-verse-broadcasting/static/media/LowerThird.5889001d1ba6162dcb0d.png",
     "static/media/LowerThird-Design02.png": "/fga-verse-broadcasting/static/media/LowerThird-Design02.3db14089b8f722c52e7a.png",
     "static/media/logo.svg": "/fga-verse-broadcasting/static/media/logo.e94af782bdbb1a2e7e1429f91088f6c5.svg",
     "index.html": "/fga-verse-broadcasting/index.html",
-    "main.0cecbac4.css.map": "/fga-verse-broadcasting/static/css/main.0cecbac4.css.map",
-    "main.4e3ed793.js.map": "/fga-verse-broadcasting/static/js/main.4e3ed793.js.map"
+    "main.a8c29eb2.css.map": "/fga-verse-broadcasting/static/css/main.a8c29eb2.css.map",
+    "main.a738f1af.js.map": "/fga-verse-broadcasting/static/js/main.a738f1af.js.map"
   },
   "entrypoints": [
-    "static/css/main.0cecbac4.css",
-    "static/js/main.4e3ed793.js"
+    "static/css/main.a8c29eb2.css",
+    "static/js/main.a738f1af.js"
   ]
 }
