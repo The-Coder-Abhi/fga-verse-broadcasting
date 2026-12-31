@@ -121,7 +121,8 @@ const StageView = ({ themeClass = "" }) => {
 
   // 2. Listen to Firebase live_presentation
   useEffect(() => {
-    const presentationRef = dbRef(db, 'live_presentation');
+    const firebasePath = isNewRoute ? 'live_presentation' : 'live_presentation_split';
+    const presentationRef = dbRef(db, firebasePath);
 
     const unsubscribe = onValue(presentationRef, (snapshot) => {
       const data = snapshot.val();
@@ -147,7 +148,7 @@ const StageView = ({ themeClass = "" }) => {
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [isNewRoute]);
 
   // Helper: Resolve Book ID, Chapter, and Verse Index from Firebase title
   const resolveReferenceFromTitle = useCallback((title, loadedBibles) => {

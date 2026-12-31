@@ -1,8 +1,49 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { parseBibleXML } from "../../utils/bibleParser";
 import { ref, set } from "firebase/database";
-import { db } from "../../services/firebase"; 
+import { db } from "../../services/firebase";
 import "./PresenterDashboard.css";
+
+const MAX_CHARS_PER_SLIDE = 140; // Lower this number for even larger text on the TV
+
+const splitIntoBalancedParts = (text, numParts) => {
+  if (!text || numParts <= 1) return [text || ""];
+
+  const clean = text.replace(/\s+/g, " ").trim();
+  const parts = [];
+  let start = 0;
+
+  for (let i = 1; i < numParts; i++) {
+    const target = Math.floor((clean.length * i) / numParts);
+    const windowStart = Math.max(start + 15, target - 30);
+    const windowEnd = Math.min(clean.length - 15, target + 30);
+    const slice = clean.slice(windowStart, windowEnd);
+
+    // Prefer splitting at punctuation (। . ; ,), otherwise nearest space
+    const punctMatch = slice.match(/[।.;,]\s/);
+    let splitAt = -1;
+
+    if (punctMatch) {
+      splitAt = windowStart + punctMatch.index + 1;
+    } else {
+      const spaceAfter = clean.indexOf(" ", target);
+      const spaceBefore = clean.lastIndexOf(" ", target);
+      if (spaceAfter !== -1 && (spaceBefore <= start || spaceAfter - target <= target - spaceBefore)) {
+        splitAt = spaceAfter;
+      } else if (spaceBefore > start) {
+        splitAt = spaceBefore;
+      } else {
+        splitAt = target;
+      }
+    }
+
+    parts.push(clean.slice(start, splitAt).trim());
+    start = splitAt;
+  }
+
+  parts.push(clean.slice(start).trim());
+  return parts;
+};
 
 const PresenterDashboard = () => {
   const [bibles, setBibles] = useState({});
@@ -15,25 +56,35 @@ const PresenterDashboard = () => {
   const [activeBookId, setActiveBookId] = useState("1");
   const [activeChapterId, setActiveChapterId] = useState("1");
   const [selectedVerseIndex, setSelectedVerseIndex] = useState(-1);
+  const [versePartIndex, setVersePartIndex] = useState(0);
 
   // UI State
   const [versionA, setVersionA] = useState("HIN");
   const [versionB, setVersionB] = useState("KJV");
-  const [indexVersion, setIndexVersion] = useState("KJV"); 
+  const [indexVersion, setIndexVersion] = useState("KJV");
   const [searchQuery, setSearchQuery] = useState("");
 
   const [pinnedVerses, setPinnedVerses] = useState([]);
+
   // Verse History State
   const [searchHistory, setSearchHistory] = useState([]);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
+  // Reset split part index whenever verse/chapter/book changes
   useEffect(() => {
-    set(ref(db, 'live_presentation'), {
+    setVersePartIndex(0);
+  }, [selectedVerseIndex, activeBookId, activeChapterId]);
+
+  // Blank BOTH Firebase nodes on mount
+  useEffect(() => {
+    const blankPayload = {
       title: "Blank",
-      body1: "Blank", 
+      body1: "Blank",
       body2: "",
       type: "bible"
-    }).catch(console.error);
+    };
+    set(ref(db, "live_presentation"), blankPayload).catch(console.error);
+    set(ref(db, "live_presentation_split"), blankPayload).catch(console.error);
   }, []);
 
   useEffect(() => {
@@ -74,7 +125,7 @@ const PresenterDashboard = () => {
         } catch (e) { console.error("Malayalam Load Error:", e); }
 
         try {
-          const resMar = await fetch(`${baseUrl}/bibles/marathi_bible.xml`); // Ensure this matches your exact filename
+          const resMar = await fetch(`${baseUrl}/bibles/marathi_bible.xml`);
           if (resMar.ok) {
             const xml = await resMar.text();
             const bookNames = versionData.version.find((v) => v.name === "Marathi")?.booknames || [];
@@ -83,7 +134,7 @@ const PresenterDashboard = () => {
         } catch (e) { console.error("Marathi Load Error:", e); }
 
         try {
-          const resNiv = await fetch(`${baseUrl}/bibles/english_niv.xml`); // Ensure this matches your exact filename
+          const resNiv = await fetch(`${baseUrl}/bibles/english_niv.xml`);
           if (resNiv.ok) {
             const xml = await resNiv.text();
             const bookNames = versionData.version.find((v) => v.name === "English (NIV)")?.booknames || [];
@@ -107,16 +158,42 @@ const PresenterDashboard = () => {
   }, [bibles, versionA, activeBookId, activeChapterId]);
 
   const activeChapterDataB = bibles[versionB]?.data?.[activeBookId]?.chapters?.[activeChapterId] || [];
-  
+
   const getBilingualBookName = useCallback((bookId) => {
     const nameA = bibles[versionA]?.data?.[bookId]?.name;
     const nameB = versionB !== "NONE" ? bibles[versionB]?.data?.[bookId]?.name : null;
-    
+
     if (nameA && nameB && nameA !== nameB) {
       return `${nameA} (${nameB})`;
     }
     return nameA || "Unknown";
   }, [bibles, versionA, versionB]);
+
+  // Current selected verse & split parts (declared BEFORE keyboard handlers)
+  const currentItemA = activeChapterDataA[selectedVerseIndex];
+  const currentItemB = versionB !== "NONE" && currentItemA
+    ? activeChapterDataB.find((v) => v.id === currentItemA.id && v.type === currentItemA.type)
+    : null;
+
+  const { partsA, partsB, totalParts } = useMemo(() => {
+    if (!currentItemA || currentItemA.type !== "verse") {
+      return {
+        partsA: [currentItemA?.text || ""],
+        partsB: [currentItemB?.text || ""],
+        totalParts: 1
+      };
+    }
+
+    const lenA = (currentItemA.text || "").length;
+    const lenB = (currentItemB?.text || "").length;
+    const count = Math.max(1, Math.ceil(Math.max(lenA, lenB) / MAX_CHARS_PER_SLIDE));
+
+    return {
+      partsA: splitIntoBalancedParts(currentItemA.text || "", count),
+      partsB: currentItemB ? splitIntoBalancedParts(currentItemB.text || "", count) : [],
+      totalParts: count
+    };
+  }, [currentItemA, currentItemB]);
 
   useEffect(() => {
     if (selectedVerseIndex === -1) return;
@@ -125,6 +202,49 @@ const PresenterDashboard = () => {
       selectedEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [selectedVerseIndex, activeBookId, activeChapterId]);
+
+  const goToNextVerse = useCallback(() => {
+    setSelectedVerseIndex((prevIndex) => {
+      let nextIndex = prevIndex === -1 ? 0 : prevIndex + 1;
+      while (nextIndex < activeChapterDataA.length && activeChapterDataA[nextIndex].type === "caption") {
+        nextIndex++;
+      }
+      return nextIndex < activeChapterDataA.length ? nextIndex : prevIndex;
+    });
+  }, [activeChapterDataA]);
+
+  const goToPrevVerse = useCallback(() => {
+    setSelectedVerseIndex((prevIndex) => {
+      if (prevIndex === -1) return -1;
+      let nextIndex = prevIndex - 1;
+      while (nextIndex >= 0 && activeChapterDataA[nextIndex].type === "caption") {
+        nextIndex--;
+      }
+      return nextIndex >= 0 ? nextIndex : prevIndex;
+    });
+  }, [activeChapterDataA]);
+
+  const handleNextSplit = useCallback(() => {
+    if (selectedVerseIndex === -1) {
+      goToNextVerse();
+      return;
+    }
+    if (versePartIndex < totalParts - 1) {
+      setVersePartIndex((p) => p + 1);
+    } else {
+      // Reached last split -> jump to next complete verse
+      goToNextVerse();
+    }
+  }, [selectedVerseIndex, versePartIndex, totalParts, goToNextVerse]);
+
+  const handlePrevSplit = useCallback(() => {
+    if (versePartIndex > 0) {
+      setVersePartIndex((p) => p - 1);
+    } else {
+      // On first split -> jump to previous complete verse
+      goToPrevVerse();
+    }
+  }, [versePartIndex, goToPrevVerse]);
 
   const handleKeyDown = useCallback(
     (e) => {
@@ -138,25 +258,18 @@ const PresenterDashboard = () => {
       if (!activeChapterDataA.length) return;
 
       if (e.key === "ArrowRight") {
-        setSelectedVerseIndex((prevIndex) => {
-          let nextIndex = prevIndex === -1 ? 0 : prevIndex + 1;
-          while (nextIndex < activeChapterDataA.length && activeChapterDataA[nextIndex].type === "caption") {
-            nextIndex++;
-          }
-          return nextIndex < activeChapterDataA.length ? nextIndex : prevIndex;
-        });
+        goToNextVerse();
       } else if (e.key === "ArrowLeft") {
-        setSelectedVerseIndex((prevIndex) => {
-          if (prevIndex === -1) return -1;
-          let nextIndex = prevIndex - 1;
-          while (nextIndex >= 0 && activeChapterDataA[nextIndex].type === "caption") {
-            nextIndex--;
-          }
-          return nextIndex >= 0 ? nextIndex : prevIndex;
-        });
+        goToPrevVerse();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        handleNextSplit();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        handlePrevSplit();
       }
     },
-    [activeChapterDataA]
+    [activeChapterDataA, goToNextVerse, goToPrevVerse, handleNextSplit, handlePrevSplit]
   );
 
   useEffect(() => {
@@ -165,14 +278,19 @@ const PresenterDashboard = () => {
   }, [handleKeyDown]);
 
   const handleBlankScreen = async () => {
+    const blankPayload = {
+      title: "Blank",
+      body1: "Blank",
+      body2: "",
+      type: "bible"
+    };
     try {
-      await set(ref(db, 'live_presentation'), {
-        title: "Blank",
-        body1: "Blank", 
-        body2: "",
-        type: "bible"
-      });
+      await Promise.all([
+        set(ref(db, "live_presentation"), blankPayload),
+        set(ref(db, "live_presentation_split"), blankPayload)
+      ]);
       setSelectedVerseIndex(-1);
+      setVersePartIndex(0);
     } catch (error) {
       console.error("Firebase Blank Error:", error);
     }
@@ -208,10 +326,10 @@ const PresenterDashboard = () => {
     if (foundBookId) {
       const targetBibleA = bibles[versionA]?.data;
       const chapterDataA = targetBibleA?.[foundBookId]?.chapters?.[chapterQuery];
-      
+
       if (chapterDataA) {
         const vIndex = chapterDataA.findIndex((v) => v.id === verseQuery && v.type === "verse");
-        
+
         if (vIndex !== -1) {
           setActiveBookId(foundBookId);
           setActiveChapterId(chapterQuery);
@@ -244,7 +362,6 @@ const PresenterDashboard = () => {
           if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
           }
-
         } else {
           alert(`Verse ${verseQuery} not found in Chapter ${chapterQuery}`);
         }
@@ -255,11 +372,6 @@ const PresenterDashboard = () => {
       alert(`Book matching "${bookQuery}" not found.`);
     }
   };
-
-  const currentItemA = activeChapterDataA[selectedVerseIndex];
-  const currentItemB = versionB !== "NONE" && currentItemA
-    ? activeChapterDataB.find((v) => v.id === currentItemA.id && v.type === currentItemA.type)
-    : null;
 
   const isCurrentlyPinned = pinnedVerses.some(
     (v) => v.bookId === activeBookId && v.chapterId === activeChapterId && v.verseIndex === selectedVerseIndex
@@ -273,7 +385,7 @@ const PresenterDashboard = () => {
         (v) => !(v.bookId === activeBookId && v.chapterId === activeChapterId && v.verseIndex === selectedVerseIndex)
       ));
     } else {
-      const bilingualRef = currentItemA?.type === "verse" 
+      const bilingualRef = currentItemA?.type === "verse"
         ? `${getBilingualBookName(activeBookId)} ${activeChapterId}:${currentItemA.id}`
         : currentItemA?.ref;
 
@@ -291,12 +403,10 @@ const PresenterDashboard = () => {
       const newChapterData =
         bibles[newVersion]?.data?.[activeBookId]?.chapters?.[activeChapterId] || [];
 
-      // 1. Try to match the exact same verse (or caption) in the new translation
       let newIndex = newChapterData.findIndex(
         (v) => v.id === currentItemA.id && v.type === currentItemA.type
       );
 
-      // 2. If switching away from a caption that doesn't exist in the new Bible, jump to its linked verse
       if (newIndex === -1 && currentItemA.type === "caption" && currentItemA.vref) {
         newIndex = newChapterData.findIndex(
           (v) => v.id === currentItemA.vref && v.type === "verse"
@@ -309,13 +419,14 @@ const PresenterDashboard = () => {
     setVersionA(newVersion);
   };
 
+  // 1. FULL VERSE SYNC -> live_presentation (For /new and /splitView — NEVER triggers on Up/Down)
   useEffect(() => {
     if (!currentItemA) return;
 
-    const syncToFirebase = async () => {
+    const syncFullToFirebase = async () => {
       try {
-        let displayTitle = "Live Presentation"; 
-        
+        let displayTitle = "Live Presentation";
+
         if (currentItemA.type === "verse") {
           displayTitle = `${getBilingualBookName(activeBookId)} ${activeChapterId}:${currentItemA.id}`;
         } else if (currentItemA.type === "caption") {
@@ -324,20 +435,49 @@ const PresenterDashboard = () => {
           displayTitle = currentItemA.ref;
         }
 
-        const payload = {
+        await set(ref(db, "live_presentation"), {
           title: displayTitle,
-          body1: currentItemA.text || "", 
+          body1: currentItemA.text || "",
           body2: currentItemB ? (currentItemB.text || "") : "",
           type: "bible"
-        };
-        
-        await set(ref(db, 'live_presentation'), payload);
+        });
       } catch (error) {
-        console.error("Firebase Sync Error:", error);
+        console.error("Firebase Full Sync Error:", error);
       }
     };
-    syncToFirebase();
+    syncFullToFirebase();
   }, [currentItemA, currentItemB, activeBookId, activeChapterId, getBilingualBookName]);
+
+  // 2. SPLIT VERSE SYNC -> live_presentation_split (For root `/` TV display — updates on Up/Down)
+  useEffect(() => {
+    if (!currentItemA) return;
+
+    const syncSplitToFirebase = async () => {
+      try {
+        let displayTitle = "Live Presentation";
+        const safeIndex = Math.min(versePartIndex, totalParts - 1);
+
+        if (currentItemA.type === "verse") {
+          const partSuffix = totalParts > 1 ? ` (${safeIndex + 1}/${totalParts})` : "";
+          displayTitle = `${getBilingualBookName(activeBookId)} ${activeChapterId}:${currentItemA.id}${partSuffix}`;
+        } else if (currentItemA.type === "caption") {
+          displayTitle = `${getBilingualBookName(activeBookId)} ${activeChapterId} (Caption)`;
+        } else if (currentItemA.ref) {
+          displayTitle = currentItemA.ref;
+        }
+
+        await set(ref(db, "live_presentation_split"), {
+          title: displayTitle,
+          body1: partsA[safeIndex] || currentItemA.text || "",
+          body2: currentItemB ? (partsB[safeIndex] || "") : "",
+          type: "bible"
+        });
+      } catch (error) {
+        console.error("Firebase Split Sync Error:", error);
+      }
+    };
+    syncSplitToFirebase();
+  }, [currentItemA, currentItemB, activeBookId, activeChapterId, getBilingualBookName, partsA, partsB, totalParts, versePartIndex]);
 
   if (isLoading || Object.keys(bibles).length === 0) {
     return (
@@ -349,18 +489,17 @@ const PresenterDashboard = () => {
     );
   }
 
-  const previewTitle = currentItemA 
-    ? (currentItemA.type === "verse" 
+  const previewTitle = currentItemA
+    ? (currentItemA.type === "verse"
         ? `${getBilingualBookName(activeBookId)} ${activeChapterId}:${currentItemA.id}`
         : `${getBilingualBookName(activeBookId)} ${activeChapterId} (Caption)`)
     : `Browsing: ${getBilingualBookName(activeBookId)} Chapter ${activeChapterId}`;
 
   return (
     <div className="presenter-theme dashboard-container">
-      
       {/* Background Overlay for Mobile Menu */}
-      <div 
-        className={`sidebar-overlay ${isMobileMenuOpen ? "open" : ""}`} 
+      <div
+        className={`sidebar-overlay ${isMobileMenuOpen ? "open" : ""}`}
         onClick={() => setIsMobileMenuOpen(false)}
       ></div>
 
@@ -375,7 +514,7 @@ const PresenterDashboard = () => {
           </button>
           <div className="brand-title">Verse Controller</div>
         </div>
-        
+
         <form onSubmit={handleSearch} className="search-form">
           <input
             type="text"
@@ -387,7 +526,7 @@ const PresenterDashboard = () => {
         </form>
 
         <div className="header-actions">
-        {/* History Button & Floating Window */}
+          {/* History Button & Floating Window */}
           <div className="history-wrapper">
             <button
               onClick={() => setIsHistoryOpen((prev) => !prev)}
@@ -454,19 +593,20 @@ const PresenterDashboard = () => {
               </div>
             )}
           </div>
+
           {pinnedVerses.length > 0 && (
             <div className="pinned-verses-scroll">
               {pinnedVerses.map((pv) => {
                 const isActivePin = pv.bookId === activeBookId && pv.chapterId === activeChapterId && pv.verseIndex === selectedVerseIndex;
                 return (
-                  <button 
+                  <button
                     key={`${pv.bookId}-${pv.chapterId}-${pv.verseIndex}`}
-                    className="btn-pin" 
-                    style={{ 
-                      backgroundColor: isActivePin ? 'var(--accent-blue)' : 'var(--accent-blue-transparent)', 
-                      borderColor: 'var(--accent-blue)', 
-                      color: isActivePin ? '#ffffff' : 'var(--accent-blue)',
-                      whiteSpace: 'nowrap'
+                    className="btn-pin"
+                    style={{
+                      backgroundColor: isActivePin ? "var(--accent-blue)" : "var(--accent-blue-transparent)",
+                      borderColor: "var(--accent-blue)",
+                      color: isActivePin ? "#ffffff" : "var(--accent-blue)",
+                      whiteSpace: "nowrap"
                     }}
                     onClick={() => {
                       setActiveBookId(pv.bookId);
@@ -481,7 +621,7 @@ const PresenterDashboard = () => {
             </div>
           )}
 
-          <button onClick={handleTogglePin} className="btn-pin" style={{ whiteSpace: 'nowrap', opacity: selectedVerseIndex === -1 ? 0.5 : 1 }}>
+          <button onClick={handleTogglePin} className="btn-pin" style={{ whiteSpace: "nowrap", opacity: selectedVerseIndex === -1 ? 0.5 : 1 }}>
             <svg className="icon-pin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
             </svg>
@@ -498,7 +638,10 @@ const PresenterDashboard = () => {
           <div className="sidebar-nav-header">
             <select
               value={indexVersion}
-              onChange={(e) => setIndexVersion(e.target.value)}
+              onChange={(e) => {
+                setIndexVersion(e.target.value);
+                e.target.blur();
+              }}
               className="nav-select"
             >
               {Object.values(bibles).map((b) => (
@@ -513,7 +656,8 @@ const PresenterDashboard = () => {
               onChange={(e) => {
                 setActiveBookId(e.target.value);
                 setActiveChapterId("1");
-                setSelectedVerseIndex(-1); 
+                setSelectedVerseIndex(-1);
+                e.target.blur();
               }}
               className="nav-select"
             >
@@ -531,7 +675,8 @@ const PresenterDashboard = () => {
               value={activeChapterId}
               onChange={(e) => {
                 setActiveChapterId(e.target.value);
-                setSelectedVerseIndex(-1); 
+                setSelectedVerseIndex(-1);
+                e.target.blur();
               }}
               className="nav-select"
             >
@@ -555,10 +700,10 @@ const PresenterDashboard = () => {
 
               return (
                 <button
-                  key={`${item.type}-${item.id}`}
+                  key={`${activeBookId}-${activeChapterId}-${item.type}-${item.id}-${index}`}
                   onClick={() => {
                     setSelectedVerseIndex(index);
-                    setIsMobileMenuOpen(false); // Auto-close drawer on selection
+                    setIsMobileMenuOpen(false);
                   }}
                   className={`verse-btn ${selectedVerseIndex === index ? "active" : ""}`}
                   style={item.type === "caption" ? { fontStyle: "italic", opacity: 0.8 } : {}}
@@ -570,6 +715,55 @@ const PresenterDashboard = () => {
                 </button>
               );
             })}
+          </div>
+
+          {/* Bottom-Left Split Verse Preview & Up/Down Controls */}
+          <div className="split-preview-panel">
+            <div className="split-preview-header">
+              <span>
+                Split Preview {selectedVerseIndex !== -1 ? `(${Math.min(versePartIndex, totalParts - 1) + 1}/${totalParts})` : ""}
+              </span>
+              <div className="split-controls">
+                <button
+                  type="button"
+                  className="split-nav-btn"
+                  onClick={handlePrevSplit}
+                  disabled={selectedVerseIndex === -1}
+                  title="Previous Split (Arrow Up)"
+                >
+                  ▲
+                </button>
+                <button
+                  type="button"
+                  className="split-nav-btn"
+                  onClick={handleNextSplit}
+                  title="Next Split / Next Verse (Arrow Down)"
+                >
+                  ▼
+                </button>
+              </div>
+            </div>
+
+            <div className="split-parts-list">
+              {selectedVerseIndex === -1 ? (
+                <div className="split-empty">Select a verse to preview splits</div>
+              ) : (
+                partsA.map((partText, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`split-part-card ${versePartIndex === idx ? "active" : ""}`}
+                    onClick={() => setVersePartIndex(idx)}
+                  >
+                    <span className="split-part-badge">Part {idx + 1}</span>
+                    <span className="split-part-text">{partText}</span>
+                    {partsB[idx] && (
+                      <span className="split-part-subtext">{partsB[idx]}</span>
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
           </div>
         </aside>
 
@@ -600,9 +794,7 @@ const PresenterDashboard = () => {
               onChange={(e) => {
                 setVersionB(e.target.value);
                 e.target.blur();
-              }
-
-              }
+              }}
               className="version-select"
             >
               <option value="NONE">None</option>
@@ -622,7 +814,6 @@ const PresenterDashboard = () => {
               const isSelected = selectedVerseIndex === index;
 
               return (
-                // <React.Fragment key={`${itemA.type}-${itemA.id}`}>
                 <React.Fragment key={`${activeBookId}-${activeChapterId}-${itemA.type}-${itemA.id}-${index}`}>
                   <div
                     id={versionB === "NONE" ? `verse-card-${index}` : undefined}
