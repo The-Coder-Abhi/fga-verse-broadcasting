@@ -46,7 +46,7 @@ function App() {
         <Route path="/lyrics" element={<LyricsView />}></Route>
         <Route
           path="/splitView"
-          element={<SplitStageView themeClass="newStageView" />}
+          element={<SplitStageView themeClass="newStageView split-stage-view" /> }
         ></Route>
         <Route path="/sourceToggle" element={<ObsSourceToggler />}></Route>
         {/* LOGIN ROUTE: Redirects to controller if already logged in */}

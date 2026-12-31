@@ -513,3 +513,12 @@
   margin-top: 0.25rem;
   padding-top: 0;
 }
+/* Restore previous padding & spacing on /splitView only */
+.presentation-wrapper.split-stage-view {
+  padding: 2.5% 4% 0.5rem 4%;
+}
+
+.presentation-wrapper.split-stage-view .content-wrapper {
+  padding: 0 1rem;
+  gap: 2rem;
+}
