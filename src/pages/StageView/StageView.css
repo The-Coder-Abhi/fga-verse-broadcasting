@@ -1,4 +1,4 @@
-.presentation-wrapper{
+.presentation-wrapper {
   background-color: #111111;
   width: 100vw;
   height: 100vh;
@@ -6,517 +6,510 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 2.5% 4% 0.5rem 4%; /* Minimal bottom padding so footer sits at the bottom */
+  padding: 0.75rem 2% 0.25rem 2%; /* Freed up side & top space for bigger text */
   box-sizing: border-box;
   opacity: 1;
   transition: opacity 0.8s ease-in-out;
 }
-.verse-title{
-    flex: 0 0 auto; /* Tells the title to NEVER stretch or shrink */
-    /* margin-bottom: 0.5rem; */
-    font-size: 2.5rem;
-    font-family:  "Baloo Chettan 2", "Noto Serif Devanagari", sans-serif ;
-}
-.content-wrapper{
-    /* border: 10px solid green; */
-    flex: 1;
-    width: 100%;
-    padding: 0 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items:center;
-    gap: 2rem;
-    min-height: 0;
-}
-/* Update your existing text-fit-box */
-.text-fit-box {
-    /* border: 1px solid red; */
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-    display: flex;
-    align-items: center; 
-    justify-content: center; 
-    text-align: center;
-    overflow: hidden;
-}
-.text-fit-box::-webkit-scrollbar {
-    display: none;
+
+.verse-title {
+  flex: 0 0 auto;
+  margin: 0 0 0.4rem 0; /* Removed default h2 margin & large 2rem gap */
+  line-height: 1.1;
+  font-size: clamp(1.8rem, 3.2vw, 3.5rem); /* Compact, readable title */
+  font-family: "Baloo Chettan 2", "Noto Serif Devanagari", sans-serif;
 }
 
-/* ADD THESE NEW CLASSES BELOW IT */
+.content-wrapper {
+  flex: 1;
+  width: 100%;
+  padding: 0; /* Removed extra 1rem side padding */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem; /* Tightened from 2rem to give more height to verses */
+  min-height: 0;
+}
+
+.text-fit-box {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.text-fit-box::-webkit-scrollbar {
+  display: none;
+}
+
 .inner-text {
-    width: 100%;
-    white-space: pre-wrap; /* Keeps normal spacing but allows wraps */
-    line-height: 1.2;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-    word-break: normal; /* Prevents words from breaking in the middle of letters */
+  width: 100%;
+  white-space: pre-wrap;
+  line-height: 1.12; /* Slightly tighter line spacing lets useFitText scale larger */
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .highlight-yellow {
-    display: block; 
-    color: #ffeb3b; 
-    margin: 0; /* Removed the margin completely to close the gap */
-    padding: 0;
+  display: block;
+  color: #ffeb3b;
+  margin: 0;
+  padding: 0;
 }
-.verse-body{
-    /* border: 1px solid red; */
-    flex: 1;
-    width: 100%;
-    display:flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 0;
-    text-wrap: wrap;
-    text-align: center;
+
+.verse-body {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  text-wrap: wrap;
+  text-align: center;
 }
-.primary-language{
-    font-family:  "Baloo Chettan 2", "Noto Serif Devanagari", sans-serif ;
-    font-weight: 900;
+
+.primary-language {
+  font-family: "Baloo Chettan 2", "Noto Serif Devanagari", sans-serif;
+  font-weight: 900;
 }
-.secondary-language{
-    font-family: "Baloo Chettan 2", sans-serif;
-    font-weight: 700;
+
+.secondary-language {
+  font-family: "Baloo Chettan 2", sans-serif;
+  font-weight: 700;
 }
-.song .verse-title{
-    display: none;
+
+.song .verse-title {
+  display: none;
 }
-.error .verse-title { 
-  color: #ff5e62; /* A soft, polite red */
+
+.error .verse-title {
+  color: #ff5e62;
 }
-.error .primary-language { 
-  color: #ffffff; 
+
+.error .primary-language {
+  color: #ffffff;
 }
+
 .error .secondary-language {
   color: #aaaaaa;
   font-style: italic;
 }
 
 /* Changing Background */
-.newStageView{
-    /* background: url(../../img/newbackground.png); */
-    background: url(../../img/StageView.png);
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-@media (min-width: 1280px) and (max-width: 1920px) {
-.verse-title{
-    flex: 0 0 auto; /* Tells the title to NEVER stretch or shrink */
-    margin-bottom: 2rem;
-    font-size: 5rem;
+.newStageView {
+  background: url(../../img/StageView.png);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
 }
 
-}
-.Blank{
-    opacity: 0 !important;
-    pointer-events: none;
+.Blank {
+  opacity: 0 !important;
+  pointer-events: none;
 }
 
 /* =========================================================
    3-VERSE STACK — PORTRAIT (Default: Prev Above / Next Below)
    ========================================================= */
 .stage-verses-stack {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 0;
-    gap: 0.75rem;
-    overflow: hidden;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 0;
+  gap: 0.75rem;
+  overflow: hidden;
 }
 
 .current-verse-center {
-    flex: 2.2;
-    opacity: 1;
-    width: 100%;
-    min-height: 0;
+  flex: 2.2;
+  opacity: 1;
+  width: 100%;
+  min-height: 0;
 }
 
 .adjacent-verse {
-    flex: 0.7;
-    width: 90%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    opacity: 0.85;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    overflow: hidden;
-    padding: 0.25rem 1rem;
-    user-select: none;
+  flex: 0.7;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  opacity: 0.85;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  overflow: hidden;
+  padding: 0.25rem 1rem;
+  user-select: none;
 }
 
 .adjacent-verse.clickable {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 .adjacent-verse.clickable:hover {
-    opacity: 0.95;
+  opacity: 0.95;
 }
 
 .adjacent-verse.empty {
-    opacity: 0;
-    pointer-events: none;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .adjacent-primary {
-    font-family: "Baloo Chettan 2", "Noto Serif Devanagari", sans-serif;
-    font-size: clamp(0.95rem, 1.8vw, 1.5rem);
-    font-weight: 700;
-    line-height: 1.25;
-    color: #ffffff;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  font-family: "Baloo Chettan 2", "Noto Serif Devanagari", sans-serif;
+  font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .adjacent-secondary {
-    font-family: "Baloo Chettan 2", sans-serif;
-    font-size: clamp(0.8rem, 1.3vw, 1.15rem);
-    font-weight: 500;
-    line-height: 1.2;
-    color: #cbd5e1;
-    margin-top: 0.2rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  font-family: "Baloo Chettan 2", sans-serif;
+  font-size: clamp(0.8rem, 1.3vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #cbd5e1;
+  margin-top: 0.2rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .adj-num {
-    color: #0ab7ea;
-    margin-right: 0.4rem;
-    font-weight: 800;
+  color: #0ab7ea;
+  margin-right: 0.4rem;
+  font-weight: 800;
 }
 
 /* =========================================================
    LANDSCAPE — Side-by-Side (Prev | Current | Next)
    ========================================================= */
 @media (orientation: landscape) {
-    .stage-verses-stack {
-        flex-direction: row;
-        align-items: stretch;
-        gap: 1.5rem;
-    }
+  .stage-verses-stack {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 1.5rem;
+  }
 
-    .current-verse-center {
-        flex: 2.4;
-        height: 100%;
-    }
+  .current-verse-center {
+    flex: 2.4;
+    height: 100%;
+  }
 
-    .adjacent-verse {
-        flex: 1;
-        width: auto;
-        height: 100%;
-        padding: 1rem;
-    }
+  .adjacent-verse {
+    flex: 1;
+    width: auto;
+    height: 100%;
+    padding: 1rem;
+  }
 
-    /* Allow more visible lines since side columns have full vertical height */
-    .adjacent-primary {
-        -webkit-line-clamp: 6;
-    }
+  .adjacent-primary {
+    -webkit-line-clamp: 6;
+  }
 
-    .adjacent-secondary {
-        -webkit-line-clamp: 4;
-        margin-top: 0.5rem;
-    }
+  .adjacent-secondary {
+    -webkit-line-clamp: 4;
+    margin-top: 0.5rem;
+  }
 }
 
 /* =========================================================
    LOCAL VIEWER CONTROLS BAR
    ========================================================= */
 .stage-local-controls {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-    padding: 0.4rem 0.75rem;
-    background: rgba(18, 25, 39, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    backdrop-filter: blur(8px);
-    z-index: 20;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  background: rgba(18, 25, 39, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  z-index: 20;
 }
 
 .stage-ctrl-btn,
 .stage-ctrl-select {
-    background: rgba(9, 14, 23, 0.85);
-    color: #e5e7eb;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    padding: 0.35rem 0.85rem;
-    font-size: 0.85rem;
-    cursor: pointer;
-    outline: none;
-    transition: all 0.2s ease;
+  background: rgba(9, 14, 23, 0.85);
+  color: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
 }
 
 .stage-ctrl-btn:hover:not(:disabled),
 .stage-ctrl-select:focus {
-    border-color: #0ab7ea;
-    color: #0ab7ea;
+  border-color: #0ab7ea;
+  color: #0ab7ea;
 }
 
 .stage-ctrl-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .stage-ctrl-btn.live-sync-btn {
-    border-color: #ef4444;
-    color: #ef4444;
-    font-weight: 600;
+  border-color: #ef4444;
+  color: #ef4444;
+  font-weight: 600;
 }
 
 .stage-ctrl-btn.live-sync-btn:hover {
-    background: #ef4444;
-    color: #ffffff;
+  background: #ef4444;
+  color: #ffffff;
 }
 
 /* =========================================================
    NOTES ICON BUTTON & PRAYER/TESTIMONY CARDS MODAL
    ========================================================= */
 .stage-notes-fab {
-    position: fixed;
-    top: 1rem;
-    right: 1rem;
-    z-index: 50;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(18, 25, 39, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #e5e7eb;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    transition: all 0.2s ease;
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(18, 25, 39, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
 }
 
 .stage-notes-fab:hover {
-    border-color: #0ab7ea;
-    color: #0ab7ea;
-    transform: scale(1.06);
+  border-color: #0ab7ea;
+  color: #0ab7ea;
+  transform: scale(1.06);
 }
 
 .notes-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background: #0ab7ea;
-    color: #090e17;
-    font-size: 0.7rem;
-    font-weight: 800;
-    min-width: 18px;
-    height: 18px;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 4px;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #0ab7ea;
+  color: #090e17;
+  font-size: 0.7rem;
+  font-weight: 800;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
 }
 
 .notes-modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(5, 8, 15, 0.78);
-    backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(5, 8, 15, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
 }
 
 .notes-modal {
-    width: 100%;
-    max-width: 900px;
-    max-height: 85vh;
-    background: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  width: 100%;
+  max-width: 900px;
+  max-height: 85vh;
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
 .notes-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .notes-modal-header h3 {
-    margin: 0;
-    font-size: 1.15rem;
-    color: #ffffff;
+  margin: 0;
+  font-size: 1.15rem;
+  color: #ffffff;
 }
 
 .notes-close-btn {
-    background: none;
-    border: none;
-    color: #94a3b8;
-    font-size: 1.25rem;
-    cursor: pointer;
-    padding: 0.25rem 0.5rem;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
 }
 
 .notes-close-btn:hover {
-    color: #ffffff;
+  color: #ffffff;
 }
 
 .notes-cards-grid {
-    padding: 1.25rem;
-    overflow-y: auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1rem;
+  padding: 1.25rem;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
 }
 
 .notes-empty {
-    grid-column: 1 / -1;
-    text-align: center;
-    color: #94a3b8;
-    padding: 2rem 0;
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #94a3b8;
+  padding: 2rem 0;
 }
 
 .note-card {
-    background: #1e293b;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.note-card.note-prayer {
-    border-top: 3px solid #f59e0b; /* Warm amber accent for Prayer Requests */
-}
-
-.note-card.note-testimony {
-    border-top: 3px solid #0ab7ea; /* Cyan accent for Testimonies */
-}
-
-.note-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.note-tag {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-}
-
-.tag-prayer {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-}
-
-.tag-testimony {
-    background: rgba(10, 183, 234, 0.15);
-    color: #38bdf8;
-}
-
-.note-date {
-    font-size: 0.75rem;
-    color: #94a3b8;
-}
-
-.note-author {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: #f8fafc;
-}
-
-/* Show full summary without line clamping */
-.note-body {
-    display: block;
-    overflow: visible;
-}
-/* Clickable compact cards */
-.note-card {
-    cursor: pointer;
-    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
 
 .note-card:hover {
-    transform: translateY(-2px);
-    background: #253349;
-    border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+  background: #253349;
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
+.note-card.note-prayer {
+  border-top: 3px solid #f59e0b;
+}
 
-/* Back button & Full Detail View */
+.note-card.note-testimony {
+  border-top: 3px solid #0ab7ea;
+}
+
+.note-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.note-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+.tag-prayer {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.tag-testimony {
+  background: rgba(10, 183, 234, 0.15);
+  color: #38bdf8;
+}
+
+.note-date {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.note-author {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.note-body {
+  display: block;
+  overflow: visible;
+}
+
 .notes-back-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #e2e8f0;
-    border-radius: 8px;
-    padding: 0.35rem 0.75rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .notes-back-btn:hover {
-    border-color: #0ab7ea;
-    color: #0ab7ea;
+  border-color: #0ab7ea;
+  color: #0ab7ea;
 }
 
 .note-detail-view {
-    padding: 1.5rem;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
 }
 
 .note-detail-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .note-detail-author {
-    margin: 0;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #ffffff;
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .note-detail-full {
-    margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: #e2e8f0;
-    white-space: pre-wrap;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: #e2e8f0;
+  white-space: pre-wrap;
 }
+
 .stage-footer-wrapper {
   flex: 0 0 auto;
   width: 100%;
-  margin-top: auto;
-  padding-top: 0.25rem;
+  margin-top: 0.25rem;
+  padding-top: 0;
 }
